@@ -62,7 +62,7 @@ def exibir(fig, altura=290):
 
 
 def limpar():
-    for chave in ["anos", "senioridade", "remoto", "cargo", "residencia", "contrato", "tamanho_empresa"]:
+    for chave in ["anos", "faixa", "senioridade", "remoto", "cargo", "residencia", "contrato", "tamanho_empresa"]:
         st.session_state.pop(chave, None)
 
 
@@ -76,7 +76,7 @@ st.html("""
 <style>
 .stMainBlockContainer {padding:3.6rem 3.5% 5rem;max-width:1550px}
 [data-testid="stMetric"], .st-key-serie, .st-key-niveis, .st-key-cargos,
-.st-key-regimes, .st-key-histograma, .st-key-paises, .st-key-mapa {background:white}
+.st-key-regimes, .st-key-histograma, .st-key-paises, .st-key-mapa, .st-key-bolhas {background:white}
 [data-testid="stMetricValue"] {font-size:clamp(1.3rem,2vw,2.1rem);font-weight:650}
 [data-testid="stMetricLabel"] {color:#526783}
 .ano-salarios {font-size:12px;font-weight:700;letter-spacing:1.6px;color:#345ac1}
@@ -87,6 +87,16 @@ with st.sidebar:
     st.header("Filtros", icon=":material/tune:")
     inicio, fim = st.slider("Ano de referência", 2020, 2025, (2020, 2025), key="anos")
     dados = base[base.ano.between(inicio, fim)]
+    faixas = {
+        "Todas as faixas": (0, float("inf")),
+        "Abaixo de 50 mil": (0, 50000),
+        "50 mil a menos de 100 mil": (50000, 100000),
+        "100 mil a menos de 150 mil": (100000, 150000),
+        "150 mil a menos de 200 mil": (150000, 200000),
+        "200 mil ou mais": (200000, float("inf")),
+    }
+    faixa = st.selectbox("Salário anual (US$)", list(faixas), key="faixa")
+    dados = dados[dados.usd.between(*faixas[faixa], inclusive="left")]
     for campo, nome in [
         ("cargo", "Cargo"), ("senioridade", "Senioridade"), ("remoto", "Modelo de trabalho"),
         ("residencia", "País de residência"), ("contrato", "Contrato"),
@@ -119,10 +129,53 @@ b.metric("Salário médio", dinheiro(dados.usd.mean()), border=True, icon=":mate
 c.metric("Registros", numero(len(dados)), border=True, icon=":material/table_rows:")
 d.metric("Cargos distintos", numero(dados.cargo.nunique()), border=True, icon=":material/work:")
 
+paises = dados.groupby(["residencia", "residencia_iso3"], dropna=False).usd.agg(
+    ["size", "median", "mean"]
+).reset_index().sort_values("size", ascending=False)
+paises["País"] = paises.residencia.map(PAISES)
+paises["participacao"] = 100 * paises["size"] / len(dados)
+locais = paises.dropna(subset=["residencia_iso3"])
+
 visao, mapa, distribuicao, tabela = st.tabs(
     ["Visão geral", "Mapa salarial", "Distribuição", "Dados e exportação"]
 )
 with visao:
+    with st.container(border=True, key="bolhas"):
+        st.subheader("Concentração mundial de salários", anchor=False)
+        st.caption("Bolhas maiores indicam mais registros no país de residência. A cor indica o salário "
+                   "mediano anual. Use o filtro de salário para comparar faixas.")
+        if not locais.empty:
+            grafico, ranking = st.columns([2.6, 1])
+            with grafico:
+                fig = px.scatter_geo(
+                    locais, locations="residencia_iso3", locationmode="ISO-3",
+                    size="size", size_max=58, color="median", projection="natural earth",
+                    color_continuous_scale=["#09A697", "#2164D8", "#67229F"],
+                    range_color=(0, locais["median"].max()),
+                    custom_data=["País", "size", "participacao", "median", "mean"],
+                )
+                fig.update_traces(
+                    marker=dict(sizemin=4, opacity=0.82, line=dict(width=1, color="white")),
+                    hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]:,.0f} registros"
+                                  " · %{customdata[2]:.2f}% da seleção<br>Mediana US$ %{customdata[3]:,.0f}"
+                                  "<br>Média US$ %{customdata[4]:,.0f}<extra></extra>",
+                )
+                fig.update_geos(showframe=False, showcoastlines=False, showland=True,
+                                landcolor="#DFE7F1", showcountries=True, countrycolor="white")
+                fig.update_layout(coloraxis_colorbar=dict(
+                    orientation="h", x=0.5, xanchor="center", y=-0.04, thickness=10,
+                    len=0.85, tickformat=",.0f", title="Mediana (US$)",
+                ))
+                exibir(fig, 420)
+            with ranking:
+                st.markdown("**Países com mais registros**")
+                for _, linha in paises.head(5).iterrows():
+                    parte = f"{linha['participacao']:.2f}".replace(".", ",")
+                    st.progress(float(linha["participacao"] / 100),
+                                text=f"{linha['País']} · {numero(linha['size'])} ({parte}%)")
+                st.caption("A concentração reflete a cobertura da amostra.")
+        if len(locais) < len(paises):
+            st.caption("Kosovo entra nos totais, mas não tem código geográfico na base para aparecer no mapa.")
     esquerda, direita = st.columns([1.15, 1])
     with esquerda.container(border=True, key="serie"):
         st.subheader("Evolução salarial", anchor=False)
@@ -167,16 +220,11 @@ with visao:
         exibir(fig, 320)
 
 with mapa:
-    paises = dados.groupby(["residencia", "residencia_iso3"], dropna=False).usd.agg(
-        ["size", "median", "mean"]
-    ).reset_index().sort_values("size", ascending=False)
-    paises["País"] = paises.residencia.map(PAISES)
     with st.container(border=True, key="mapa"):
         st.subheader("Salários por país de residência", anchor=False)
         medidas = {"Mediana": "median", "Média": "mean", "Registros": "size"}
         opcao = st.segmented_control("Colorir por", list(medidas), default="Mediana",
                                      required=True, label_visibility="collapsed")
-        locais = paises.dropna(subset=["residencia_iso3"])
         if not locais.empty:
             st.caption("Passe o mouse sobre um país para comparar os salários anuais e o tamanho da amostra. "
                        "Áreas em cinza não têm valores mapeados neste recorte.")

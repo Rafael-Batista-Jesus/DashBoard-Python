@@ -8,6 +8,8 @@ O [painel](painel_salarios.py) usa a [base tratada da aula 4](https://raw.github
 
 Os 133.339 registros cobrem 2020 a 2025. Os gráficos usam a coluna `usd`, que expressa o salário anual em dólares. Deixe um filtro vazio para incluir todas as opções. Experimente selecionar **Brasil (BR)** em **País de residência** e comparar a média com a mediana. A amostra é concentrada nos EUA e os resultados descrevem apenas os registros observados.
 
+Em **Visão geral**, o mapa de bolhas agrupa os registros por país de residência. O tamanho representa a quantidade de registros, com um tamanho mínimo para manter grupos pequenos visíveis. A cor representa o salário mediano anual. Use **Salário anual (US$)** para filtrar todo o painel por faixa salarial.
+
 Em **Mapa salarial**, alterne entre mediana, média e número de registros por país de residência. Os contornos do mapa são carregados pela internet pelo Plotly. A tabela inclui também os registros de Kosovo, sem código ISO de três letras na base. Em **Distribuição**, confira o histograma. Em **Dados e exportação**, baixe o recorte completo em CSV.
 
 ## Projeto de vendas
