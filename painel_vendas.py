@@ -1,7 +1,7 @@
 """Aula 4 • Execute com Iniciar-Vendas.cmd ou streamlit run painel_vendas.py."""
 
 import pandas as pd
-import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 from vendas import ARQUIVO, MESES, numero, preparar, reais, resumir
@@ -17,6 +17,9 @@ st.html("""
 [data-testid="stMetricValue"] {font-size: clamp(1.2rem, 2.1vw, 2rem); font-weight: 650}
 [data-testid="stMetricLabel"] {color: #506580}
 [data-testid="stMetricLabel"] span[data-testid="stIconMaterial"] {color: #2160d8}
+[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums}
+.periodo-vendas {font-size:12px;font-weight:700;letter-spacing:1.6px;color:#2456AE}
+@media(max-width:760px){.stMainBlockContainer h1{font-size:1.65rem}}
 </style>
 """)
 
@@ -37,7 +40,7 @@ def barras(tabela, coluna, cor):
     """Ordena as categorias e deixa espaço para ler os valores das barras."""
     ordem = tabela.sort_values(coluna)
     rotulos = ordem[coluna].map(numero if coluna == "pedidos" else reais)
-    fig = px.bar(ordem, x=coluna, y="categoria", orientation="h", text=rotulos)
+    fig = go.Figure(go.Bar(x=ordem[coluna], y=ordem["categoria"], orientation="h", text=rotulos))
     fig.update_traces(marker_color=cor, textposition="outside", cliponaxis=False,
                       hovertemplate="%{y} · %{text}<extra></extra>")
     fig.update_layout(bargap=0.46, barcornerradius=5)
@@ -51,9 +54,15 @@ def restaurar():
         st.session_state.pop(chave, None)
 
 
+@st.cache_data(show_spinner=False, max_entries=2)
+def carregar(arquivo, modificado_em):
+    # A data de alteração invalida o cache assim que o CSV muda.
+    return preparar(pd.read_csv(arquivo))
+
+
 # 1. Dados locais e filtros
 try:
-    df = preparar(pd.read_csv(ARQUIVO))
+    df = carregar(ARQUIVO, ARQUIVO.stat().st_mtime_ns)
 except (OSError, ValueError) as erro:
     st.error(f"Não foi possível ler a base de vendas. {erro}")
     st.stop()
@@ -81,6 +90,8 @@ dados = df[
     & df["categoria"].isin(categorias_ativas)
 ].sort_values(["mes", "canal", "categoria"])
 
+periodo = MESES[inicio - 1] if inicio == fim else f"{MESES[inicio - 1]} – {MESES[fim - 1]}"
+st.html(f'<div class="periodo-vendas">VENDAS &nbsp; / &nbsp; {periodo.upper()} 2025</div>')
 with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
     st.title("Desempenho de vendas", anchor=False, width="content")
     st.download_button(
@@ -107,15 +118,20 @@ col3.metric("Ticket médio", reais(ticket), icon=":material/confirmation_number:
             help="Receita total dividida pelo número de pedidos no período.")
 
 # 3. O seletor altera os três gráficos de vendas.
-medida = st.segmented_control("Analisar por", ["Receita", "Pedidos"], default="Receita",
-                              required=True, key="medida", label_visibility="collapsed")
-campo = medida.lower()
-formatar = reais if campo == "receita" else numero
+with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
+    medida = st.segmented_control("Analisar por", ["Receita", "Pedidos"], default="Receita",
+                                  required=True, key="medida", label_visibility="collapsed")
+    campo = medida.lower()
+    formatar = reais if campo == "receita" else numero
+    if len(mensal) > 1 and mensal[campo].nunique() > 1:
+        pico = mensal.loc[mensal[campo].idxmax()]
+        st.caption(f"Maior {medida.lower() if campo == 'receita' else 'volume de pedidos'} em "
+                   f"{pico['mês']} · {formatar(pico[campo])}")
 esquerda, direita = st.columns([1.2, 1])
 
 with esquerda.container(border=True, key="mensal"):
-    st.subheader("Evolução mensal", anchor=False)
-    fig = px.line(mensal, x="mês", y=campo, markers=True)
+    st.subheader(f"{medida} por mês", anchor=False)
+    fig = go.Figure(go.Scatter(x=mensal["mês"], y=mensal[campo], mode="lines+markers"))
     fig.update_traces(
         line=dict(width=3, color=AZUL), marker=dict(size=8, line=dict(width=2, color="white")),
         fill="tozeroy", fillcolor="rgba(36,99,220,0.09)",
@@ -134,8 +150,9 @@ with esquerda.container(border=True, key="canais"):
     st.subheader(f"{medida} por canal", anchor=False)
     por_canal = resumir(dados, "canal")
     if por_canal[campo].sum() > 0:
-        fig = px.pie(por_canal, names="canal", values=campo, hole=0.62, color="canal",
-                     color_discrete_map=dict(zip(canais, [AZUL, VERDE, ROXO])))
+        cores = {nome: [AZUL, VERDE, ROXO][i % 3] for i, nome in enumerate(canais)}
+        fig = go.Figure(go.Pie(labels=por_canal["canal"], values=por_canal[campo],
+                               hole=0.62, marker_colors=por_canal["canal"].map(cores).tolist()))
         fig.update_traces(textinfo="percent", textposition="inside", textfont_size=14,
                           marker_line=dict(color="white", width=3), sort=False,
                           customdata=por_canal[campo].map(formatar),
