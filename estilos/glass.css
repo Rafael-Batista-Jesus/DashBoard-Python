@@ -1,0 +1,136 @@
+/* Os dois painéis compartilham superfícies, mas têm paletas independentes. */
+.stApp {
+  --base: #eaf2fe;
+  --brilho: 95, 161, 255;
+  --reflexo: 64, 215, 199;
+  --luz: 181, 138, 255;
+  --vidro: rgba(255, 255, 255, .61);
+  --lateral: rgba(245, 250, 255, .71);
+  --campo: rgba(255, 255, 255, .58);
+  --borda: rgba(255, 255, 255, .92);
+  --alto: rgba(255, 255, 255, .65);
+  --sombra: rgba(36, 68, 120, .09);
+  --texto: #122747;
+  --secundario: #354e70;
+  --destaque: #184eb4;
+  --ativo: #ffffffc9;
+  --solido: #f9fcff;
+  --solido-lateral: #eff5ff;
+  background:
+    radial-gradient(ellipse 56% 67% at 87% 4%, rgba(var(--brilho), .43), transparent 77%),
+    radial-gradient(ellipse 50% 70% at 12% 85%, rgba(var(--reflexo), .31), transparent 75%),
+    radial-gradient(ellipse 50% 55% at 97% 103%, rgba(var(--luz), .34), transparent 82%),
+    linear-gradient(128deg, transparent 32%, rgba(var(--brilho), .1) 50%, transparent 69%),
+    var(--base);
+  color: var(--texto);
+}
+
+.stApp:has(.ano-salarios) {
+  --base: #0b0914;
+  --brilho: 126, 65, 247;
+  --reflexo: 86, 61, 204;
+  --luz: 175, 61, 223;
+  --vidro: rgba(24, 19, 42, .60);
+  --lateral: rgba(17, 13, 32, .70);
+  --campo: rgba(191, 161, 255, .10);
+  --borda: rgba(221, 201, 255, .18);
+  --alto: rgba(248, 236, 255, .115);
+  --sombra: rgba(4, 2, 15, .28);
+  --texto: #faf7ff;
+  --secundario: #d9cfec;
+  --destaque: #d1b4ff;
+  --ativo: rgba(183, 144, 255, .22);
+  --solido: #1b162b;
+  --solido-lateral: #141024;
+}
+
+.stApp [data-testid="stHeader"] {background: transparent}
+.stMainBlockContainer {max-width: 1510px; padding: 3.7rem 4% 5rem}
+.stApp [data-testid="stSidebar"] {
+  background: var(--lateral);
+  border-right: 1px solid var(--borda);
+  backdrop-filter: blur(24px) saturate(135%);
+  box-shadow: 12px 0 38px var(--sombra);
+}
+.stApp [data-testid="stSidebar"] :is([data-baseweb="select"] > div, button[kind="secondary"]) {
+  background-color: var(--campo);
+  border-color: var(--borda);
+  border-radius: 14px;
+}
+.stApp :is(h1,h2,h3) {color: var(--texto); letter-spacing: -.025em}
+.stApp h1 {font-size: clamp(1.75rem, 2.6vw, 2.5rem); letter-spacing: -.04em}
+.ano-salarios, .periodo-vendas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--destaque);
+  font-size: .73rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.ano-salarios::before, .periodo-vendas::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px rgba(var(--brilho), .16), 0 0 17px currentColor;
+}
+.stApp :is([data-testid="stMetric"], .st-key-serie, .st-key-niveis, .st-key-cargos,
+  .st-key-regimes, .st-key-histograma, .st-key-paises, .st-key-mapa, .st-key-bolhas,
+  .st-key-mensal, .st-key-ranking, .st-key-canais, .st-key-ticket, .st-key-tabela,
+  .st-key-exportacao) {
+  background: linear-gradient(135deg, var(--alto), transparent 52%), var(--vidro);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 var(--alto), 0 12px 30px -8px var(--sombra);
+  backdrop-filter: blur(16px) saturate(125%);
+}
+.stApp [data-testid="stMetric"] {
+  padding: 1.15rem 1.3rem;
+  background: radial-gradient(ellipse at top right, rgba(var(--brilho), .20), transparent 75%),
+    linear-gradient(125deg, var(--alto), transparent 74%), var(--vidro);
+}
+.stApp [data-testid="stMetricValue"] {
+  font-size: clamp(1.23rem, 2.05vw, 2.05rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+}
+.stApp :is([data-testid="stMetricLabel"], [data-testid="stCaptionContainer"]) {color: var(--secundario)}
+.stApp [data-testid="stMetricLabel"] [data-testid="stIconMaterial"] {color: var(--destaque)}
+.stApp [data-baseweb="tab-list"] {
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--borda);
+  border-radius: 17px;
+  background: var(--campo);
+  width: fit-content;
+  max-width: 100%;
+}
+.stApp [data-baseweb="tab"] {
+  color: var(--secundario);
+  padding: 0 1rem;
+  height: 2.45rem;
+  border-radius: 12px;
+}
+.stApp [data-baseweb="tab"][aria-selected="true"] {
+  background: var(--ativo);
+  color: var(--texto);
+  box-shadow: inset 0 1px 0 var(--alto), 0 2px 7px var(--sombra);
+}
+.stApp :is([data-baseweb="tab-highlight"], [data-baseweb="tab-border"]) {display: none}
+.stApp [data-testid="stProgress"] [role="progressbar"] > div > div {
+  background: linear-gradient(90deg, rgb(var(--brilho)), var(--destaque));
+}
+@media (max-width: 760px) {
+  .stMainBlockContainer {padding: 3.7rem 1rem 3rem}
+  .stApp h1 {font-size: 1.7rem}
+  .stApp [data-testid="stMetric"] {padding: .8rem 1rem}
+  .stApp [data-baseweb="tab"] {padding: 0 .65rem}
+  .stApp [data-baseweb="tab-list"] {overflow-x: auto}
+}
+@media (prefers-reduced-transparency: reduce) {
+  .stApp {--vidro: var(--solido); --lateral: var(--solido-lateral)}
+}

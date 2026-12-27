@@ -1,0 +1,8 @@
+{
+    "python.defaultInterpreterPath": "${env:USERPROFILE}\\.virtualenvs\\Dash_\\Scripts\\python.exe",
+    "python.terminal.activateEnvironment": false,
+    "terminal.integrated.env.windows": {
+        "VIRTUAL_ENV": "${env:USERPROFILE}\\.virtualenvs\\Dash_",
+        "PATH": "${env:USERPROFILE}\\.virtualenvs\\Dash_\\Scripts;${env:PATH}"
+    }
+}
