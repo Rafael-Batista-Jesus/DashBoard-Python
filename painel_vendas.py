@@ -1,5 +1,7 @@
 """Aula 4 • Execute com Iniciar-Vendas.cmd ou streamlit run painel_vendas.py."""
 
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -9,30 +11,19 @@ from vendas import ARQUIVO, MESES, numero, preparar, reais, resumir
 st.set_page_config(page_title="Vendas • 2025", page_icon=":material/monitoring:", layout="wide")
 AZUL, VERDE, ROXO = "#2463DC", "#008C83", "#7955C9"
 
-st.html("""
-<style>
-.stMainBlockContainer {padding: 3.7rem 3.5% 4rem; max-width: 1500px}
-[data-testid="stMetric"], .st-key-mensal, .st-key-ranking,
-.st-key-canais, .st-key-ticket, .st-key-tabela {background: white}
-[data-testid="stMetricValue"] {font-size: clamp(1.2rem, 2.1vw, 2rem); font-weight: 650}
-[data-testid="stMetricLabel"] {color: #506580}
-[data-testid="stMetricLabel"] span[data-testid="stIconMaterial"] {color: #2160d8}
-[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums}
-.periodo-vendas {font-size:12px;font-weight:700;letter-spacing:1.6px;color:#2456AE}
-@media(max-width:760px){.stMainBlockContainer h1{font-size:1.65rem}}
-</style>
-""")
+st.html(Path(__file__).parent / "estilos" / "glass.css")
 
 
 def mostrar(figura):
     """Mantém o mesmo estilo nos quatro gráficos."""
     figura.update_layout(
-        template="plotly_white", height=260, margin=dict(l=0, r=12, t=12, b=5),
-        font=dict(family="Segoe UI, sans-serif", size=13, color="#526782"),
+        template="plotly_white", paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)", height=260, margin=dict(l=0, r=12, t=12, b=5),
+        font=dict(family="Segoe UI, sans-serif", size=13, color="#384E6F"),
         separators=",.", hoverlabel=dict(bgcolor="white", font_size=14),
     )
     figura.update_xaxes(title=None, showgrid=False, automargin=True, fixedrange=True)
-    figura.update_yaxes(title=None, gridcolor="#EAF0F7", automargin=True, fixedrange=True)
+    figura.update_yaxes(title=None, gridcolor="rgba(63,91,135,0.12)", automargin=True, fixedrange=True)
     st.plotly_chart(figura, theme=None, config={"displayModeBar": False})
 
 

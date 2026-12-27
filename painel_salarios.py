@@ -18,6 +18,7 @@ ARQUIVO = Path(__file__).parent / "dados" / "salarios-aula.csv"
 VIOLETA, LILAS, ROXO = "#9F72FF", "#E0BBFF", "#6037B8"
 ESCALA = ["#563090", "#7643DA", "#A278FF", "#CFA5FF", "#F3DAFF"]
 FUNDO = "#16121F"
+TRANSPARENTE = "rgba(0,0,0,0)"
 NIVEIS = ["Júnior", "Pleno", "Sênior", "Executivo"]
 PAISES = Locale.parse("pt_BR").territories
 
@@ -57,13 +58,13 @@ def dinheiro(n):
 
 def exibir(fig, altura=290):
     fig.update_layout(
-        template="plotly_dark", paper_bgcolor=FUNDO, plot_bgcolor=FUNDO, height=altura, separators=",.",
+        template="plotly_dark", paper_bgcolor=TRANSPARENTE, plot_bgcolor=TRANSPARENTE, height=altura, separators=",.",
         font=dict(family="Segoe UI, sans-serif", color="#E6DFF5", size=13),
         margin=dict(l=4, r=12, t=14, b=6), hoverlabel=dict(bgcolor="#261C39", font_color="#FAF7FF", bordercolor="#996BEB"),
         legend=dict(orientation="h", y=1.03, yanchor="bottom", title=None),
     )
     fig.update_xaxes(title=None, automargin=True, showgrid=False)
-    fig.update_yaxes(title=None, automargin=True, gridcolor="#332A43", zerolinecolor="#514163", tickformat=",.0f")
+    fig.update_yaxes(title=None, automargin=True, gridcolor="rgba(219,201,255,0.12)", zerolinecolor="#514163", tickformat=",.0f")
     st.plotly_chart(fig, theme=None, config={"displayModeBar": False})
 
 
@@ -78,20 +79,7 @@ except (ValueError, OSError, requests.RequestException) as erro:
     st.error(f"Não foi possível carregar os salários. {erro}")
     st.stop()
 
-st.html("""
-<style>
-[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums}
-@media(max-width:760px){.stMainBlockContainer h1{font-size:1.65rem}}
-.stMainBlockContainer {padding:3.6rem 3.5% 5rem;max-width:1550px}
-[data-testid="stMetric"], .st-key-serie, .st-key-niveis, .st-key-cargos,
-.st-key-regimes, .st-key-histograma, .st-key-paises, .st-key-mapa, .st-key-bolhas {background:#16121F;color:#F6F2FF}
-[data-testid="stMetric"] {background:linear-gradient(115deg,#211731,#16121F 85%)}
-[data-testid="stMetricLabel"] [data-testid="stIconMaterial"] {color:#BC96FF}
-[data-testid="stMetricValue"] {font-size:clamp(1.3rem,2vw,2.1rem);font-weight:650}
-[data-testid="stMetricLabel"] {color:#CFC1E8}
-.ano-salarios {font-size:12px;font-weight:700;letter-spacing:1.6px;color:#BD99FF}
-</style>
-""")
+st.html(Path(__file__).parent / "estilos" / "glass.css")
 
 with st.sidebar:
     st.header("Filtros", icon=":material/tune:")
@@ -176,7 +164,7 @@ if visao.open:
                                       "<br>Média US$ %{customdata[4]:,.0f}<extra></extra>",
                     )
                     fig.update_geos(showframe=False, showcoastlines=False, showland=True,
-                                    landcolor="#30293F", showcountries=True, countrycolor=FUNDO, bgcolor=FUNDO)
+                                    landcolor="#46395E", showcountries=True, countrycolor=FUNDO, bgcolor=TRANSPARENTE)
                     fig.update_layout(coloraxis_colorbar=dict(
                         orientation="h", x=0.5, xanchor="center", y=-0.04, thickness=10,
                         len=0.85, tickformat=",.0f", title="Mediana (US$)",
@@ -235,8 +223,8 @@ if mapa.open:
                     hovertemplate="<b>%{customdata[0]}</b><br>Mediana US$ %{customdata[1]:,.0f}"
                                   "<br>Média US$ %{customdata[2]:,.0f}<br>%{customdata[3]:,.0f} registros<extra></extra>",
                 )
-                fig.update_geos(showframe=False, showcoastlines=False, showland=True, landcolor="#30293F",
-                                showcountries=True, countrycolor=FUNDO, bgcolor=FUNDO)
+                fig.update_geos(showframe=False, showcoastlines=False, showland=True, landcolor="#46395E",
+                                showcountries=True, countrycolor=FUNDO, bgcolor=TRANSPARENTE)
                 fig.update_layout(coloraxis_colorbar=dict(
                     orientation="h", x=0.5, xanchor="center", y=-0.04, thickness=12, len=0.8,
                     tickformat=",.0f", title="Registros" if opcao == "Registros" else f"{opcao} (US$)",
@@ -287,7 +275,7 @@ if distribuicao.open:
             exibir(fig, 320)
 
 if tabela.open:
-    with tabela:
+    with tabela, st.container(border=True, key="exportacao"):
         st.download_button("Baixar CSV filtrado", lambda: dados.to_csv(index=False).encode("utf-8-sig"),
                            file_name="salarios.csv", mime="text/csv", icon=":material/download:")
         st.caption("Prévia de até 500 linhas. O CSV inclui todos os registros selecionados e mantém as colunas originais.")
