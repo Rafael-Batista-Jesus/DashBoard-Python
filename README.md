@@ -1,6 +1,18 @@
-# Dash_ · Projeto de análise de vendas
+# Dash_ · Salários e vendas
 
-## Comece pelo notebook
+## Salários na área de dados
+
+Abra **Iniciar-Salarios.cmd** com dois cliques e acesse [o painel de salários](http://127.0.0.1:8502/). Mantenha o terminal aberto durante o uso e pressione **Ctrl+C** para encerrar.
+
+O [painel](painel_salarios.py) usa a [base tratada da aula 4](https://raw.githubusercontent.com/vqrca/dashboard_salarios_dados/ed31ff6537ad0e1711466576e5e95a908c43d9c8/dados-imersao-final.csv) indicada no [notebook original](aulas.ipynb). Na primeira execução, baixa e verifica o CSV. Depois reutiliza a cópia local em `dados/salarios-aula.csv`, que fica fora do Git.
+
+Os 133.339 registros cobrem 2020 a 2025. Os gráficos usam a coluna `usd`, que expressa o salário anual em dólares. Deixe um filtro vazio para incluir todas as opções. Experimente selecionar **Brasil (BR)** em **País de residência** e comparar a média com a mediana. A amostra é concentrada nos EUA e os resultados descrevem apenas os registros observados.
+
+Em **Distribuição e países**, confira o tamanho de cada amostra. Em **Dados e exportação**, baixe o recorte completo em CSV.
+
+## Projeto de vendas
+
+### Comece pelo notebook
 
 Em [projeto_vendas.ipynb](projeto_vendas.ipynb), investigue se a categoria com mais pedidos também é a que mais fatura. Abra o arquivo no VS Code, selecione **Dash_ (Python 3.13)** e pressione **Shift + Enter** para avançar de célula em célula. As saídas da primeira execução já estão salvas.
 
