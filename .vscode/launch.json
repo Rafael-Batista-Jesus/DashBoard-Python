@@ -5,7 +5,7 @@
             "name": "Abrir dashboard local",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/app.py",
+            "program": "${workspaceFolder}/vendas_dash/app.py",
             "python": "${env:USERPROFILE}\\.virtualenvs\\Dash_\\Scripts\\python.exe",
             "console": "integratedTerminal"
         }

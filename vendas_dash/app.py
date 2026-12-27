@@ -9,7 +9,7 @@ import plotly.graph_objects as go
 from dash import Dash, Input, Output, dcc, html
 from werkzeug.serving import make_server
 
-ARQUIVO = Path(__file__).parent / "dados" / "exemplo.csv"
+ARQUIVO = Path(__file__).resolve().parents[1] / "dados" / "exemplo.csv"
 vendas = pd.read_csv(ARQUIVO)
 MESES = "Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez".split()
 app = Dash(__name__, title="Vendas | Painel anual", update_title=None)
