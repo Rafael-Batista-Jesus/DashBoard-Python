@@ -14,7 +14,7 @@ from babel import Locale
 st.set_page_config(page_title="Salários em dados", page_icon=":material/analytics:", layout="wide")
 URL = "https://raw.githubusercontent.com/vqrca/dashboard_salarios_dados/ed31ff6537ad0e1711466576e5e95a908c43d9c8/dados-imersao-final.csv"
 SHA256 = "0d7deffd8739b3f72e26761dce9fc1c67a632daad69848d0f7caf22c94af8d86"
-ARQUIVO = Path(__file__).parent / "dados" / "salarios-aula.csv"
+ARQUIVO = Path(__file__).resolve().parents[1] / "dados" / "salarios-aula.csv"
 VIOLETA, LILAS, ROXO = "#9F72FF", "#E0BBFF", "#6037B8"
 ESCALA = ["#563090", "#7643DA", "#A278FF", "#CFA5FF", "#F3DAFF"]
 FUNDO = "#16121F"
@@ -79,7 +79,7 @@ except (ValueError, OSError, requests.RequestException) as erro:
     st.error(f"Não foi possível carregar os salários. {erro}")
     st.stop()
 
-st.html(Path(__file__).parent / "estilos" / "glass.css")
+st.html(Path(__file__).resolve().parents[1] / "estilos" / "glass.css")
 
 with st.sidebar:
     st.header("Filtros", icon=":material/tune:")
