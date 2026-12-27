@@ -14,7 +14,9 @@ st.set_page_config(page_title="Salários em dados", page_icon=":material/analyti
 URL = "https://raw.githubusercontent.com/vqrca/dashboard_salarios_dados/ed31ff6537ad0e1711466576e5e95a908c43d9c8/dados-imersao-final.csv"
 SHA256 = "0d7deffd8739b3f72e26761dce9fc1c67a632daad69848d0f7caf22c94af8d86"
 ARQUIVO = Path(__file__).parent / "dados" / "salarios-aula.csv"
-AZUL, VERDE, LILAS = "#305BD2", "#008779", "#8653BD"
+VIOLETA, LILAS, ROXO = "#9F72FF", "#E0BBFF", "#6037B8"
+ESCALA = ["#563090", "#7643DA", "#A278FF", "#CFA5FF", "#F3DAFF"]
+FUNDO = "#16121F"
 NIVEIS = ["Júnior", "Pleno", "Sênior", "Executivo"]
 PAISES = Locale.parse("pt_BR").territories
 
@@ -51,13 +53,13 @@ def dinheiro(n):
 
 def exibir(fig, altura=290):
     fig.update_layout(
-        template="plotly_white", height=altura, separators=",.",
-        font=dict(family="Segoe UI, sans-serif", color="#465975", size=13),
-        margin=dict(l=4, r=12, t=14, b=6), hoverlabel=dict(bgcolor="white"),
+        template="plotly_dark", paper_bgcolor=FUNDO, plot_bgcolor=FUNDO, height=altura, separators=",.",
+        font=dict(family="Segoe UI, sans-serif", color="#E6DFF5", size=13),
+        margin=dict(l=4, r=12, t=14, b=6), hoverlabel=dict(bgcolor="#261C39", font_color="#FAF7FF", bordercolor="#996BEB"),
         legend=dict(orientation="h", y=1.03, yanchor="bottom", title=None),
     )
     fig.update_xaxes(title=None, automargin=True, showgrid=False)
-    fig.update_yaxes(title=None, automargin=True, gridcolor="#EAF0F7", tickformat=",.0f")
+    fig.update_yaxes(title=None, automargin=True, gridcolor="#332A43", zerolinecolor="#514163", tickformat=",.0f")
     st.plotly_chart(fig, theme=None, config={"displayModeBar": False})
 
 
@@ -76,10 +78,12 @@ st.html("""
 <style>
 .stMainBlockContainer {padding:3.6rem 3.5% 5rem;max-width:1550px}
 [data-testid="stMetric"], .st-key-serie, .st-key-niveis, .st-key-cargos,
-.st-key-regimes, .st-key-histograma, .st-key-paises, .st-key-mapa, .st-key-bolhas {background:white}
+.st-key-regimes, .st-key-histograma, .st-key-paises, .st-key-mapa, .st-key-bolhas {background:#16121F;color:#F6F2FF}
+[data-testid="stMetric"] {background:linear-gradient(115deg,#211731,#16121F 85%)}
+[data-testid="stMetricLabel"] [data-testid="stIconMaterial"] {color:#BC96FF}
 [data-testid="stMetricValue"] {font-size:clamp(1.3rem,2vw,2.1rem);font-weight:650}
-[data-testid="stMetricLabel"] {color:#526783}
-.ano-salarios {font-size:12px;font-weight:700;letter-spacing:1.6px;color:#345ac1}
+[data-testid="stMetricLabel"] {color:#CFC1E8}
+.ano-salarios {font-size:12px;font-weight:700;letter-spacing:1.6px;color:#BD99FF}
 </style>
 """)
 
@@ -150,18 +154,18 @@ with visao:
                 fig = px.scatter_geo(
                     locais, locations="residencia_iso3", locationmode="ISO-3",
                     size="size", size_max=58, color="median", projection="natural earth",
-                    color_continuous_scale=["#09A697", "#2164D8", "#67229F"],
+                    color_continuous_scale=ESCALA,
                     range_color=(0, locais["median"].max()),
                     custom_data=["País", "size", "participacao", "median", "mean"],
                 )
                 fig.update_traces(
-                    marker=dict(sizemin=4, opacity=0.82, line=dict(width=1, color="white")),
+                    marker=dict(sizemin=4, opacity=0.92, line=dict(width=1, color="#E4D4FF")),
                     hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]:,.0f} registros"
                                   " · %{customdata[2]:.2f}% da seleção<br>Mediana US$ %{customdata[3]:,.0f}"
                                   "<br>Média US$ %{customdata[4]:,.0f}<extra></extra>",
                 )
                 fig.update_geos(showframe=False, showcoastlines=False, showland=True,
-                                landcolor="#DFE7F1", showcountries=True, countrycolor="white")
+                                landcolor="#30293F", showcountries=True, countrycolor=FUNDO, bgcolor=FUNDO)
                 fig.update_layout(coloraxis_colorbar=dict(
                     orientation="h", x=0.5, xanchor="center", y=-0.04, thickness=10,
                     len=0.85, tickformat=",.0f", title="Mediana (US$)",
@@ -182,7 +186,7 @@ with visao:
         serie = dados.groupby("ano").usd.agg(["median", "mean", "size"]).reset_index()
         serie.columns = ["ano", "Mediana", "Média", "registros"]
         fig = px.line(serie, x="ano", y=["Mediana", "Média"], markers=True,
-                      color_discrete_sequence=[AZUL, VERDE], custom_data=["registros"])
+                      color_discrete_sequence=[VIOLETA, LILAS], custom_data=["registros"])
         fig.update_traces(line_width=3, marker_size=8,
                           hovertemplate="%{x} · US$ %{y:,.0f}<br>%{customdata[0]:,.0f} registros")
         fig.update_xaxes(type="category")
@@ -192,7 +196,7 @@ with visao:
         st.subheader("Mediana por senioridade", anchor=False)
         niveis = dados.groupby("senioridade").usd.agg(["median", "size"]).reset_index()
         fig = px.bar(niveis, x="senioridade", y="median", category_orders={"senioridade": NIVEIS},
-                     custom_data=["size"], color_discrete_sequence=[AZUL], text=niveis["median"].map(numero))
+                     custom_data=["size"], color_discrete_sequence=[VIOLETA], text=niveis["median"].map(numero))
         fig.update_traces(textposition="outside", cliponaxis=False,
                           hovertemplate="%{x} · US$ %{y:,.0f}<br>%{customdata[0]:,.0f} registros<extra></extra>")
         fig.update_yaxes(range=[0, niveis["median"].max()*1.2], visible=False)
@@ -204,7 +208,7 @@ with visao:
         st.subheader("Cargos mais frequentes", anchor=False)
         cargos = dados.groupby("cargo").usd.agg(["size", "median"]).nlargest(8, "size").sort_values("size")
         fig = px.bar(cargos.reset_index(), x="size", y="cargo", orientation="h",
-                     custom_data=["median"], color_discrete_sequence=[VERDE], text=cargos["size"].map(numero))
+                     custom_data=["median"], color_discrete_sequence=[LILAS], text=cargos["size"].map(numero))
         fig.update_traces(textposition="outside", cliponaxis=False,
                           hovertemplate="%{y}<br>%{x:,.0f} registros<br>Mediana US$ %{customdata[0]:,.0f}<extra></extra>")
         fig.update_layout(barcornerradius=4, bargap=0.35)
@@ -214,8 +218,8 @@ with visao:
         st.subheader("Modelo de trabalho", anchor=False)
         regimes = dados.remoto.value_counts().reset_index()
         fig = px.pie(regimes, names="remoto", values="count", hole=0.63, color="remoto",
-                     color_discrete_map={"Presencial": AZUL, "Remoto": VERDE, "Híbrido": LILAS})
-        fig.update_traces(textinfo="percent", textposition="outside",
+                     color_discrete_map={"Presencial": VIOLETA, "Remoto": LILAS, "Híbrido": ROXO})
+        fig.update_traces(marker_line_color=FUNDO, textinfo="percent", textposition="outside",
                           hovertemplate="%{label} · %{value:,.0f} registros<extra></extra>")
         exibir(fig, 320)
 
@@ -231,16 +235,16 @@ with mapa:
             fig = px.choropleth(
                 locais, locations="residencia_iso3", locationmode="ISO-3", color=medidas[opcao],
                 projection="natural earth", custom_data=["País", "median", "mean", "size"],
-                color_continuous_scale=["#C5EDE8", "#48BAAF", "#197FA4", "#334CB8", "#252465"],
+                color_continuous_scale=ESCALA,
                 range_color=(0, locais[medidas[opcao]].max()),
             )
             fig.update_traces(
-                marker_line_color="white", marker_line_width=0.6,
+                marker_line_color=FUNDO, marker_line_width=0.6,
                 hovertemplate="<b>%{customdata[0]}</b><br>Mediana US$ %{customdata[1]:,.0f}"
                               "<br>Média US$ %{customdata[2]:,.0f}<br>%{customdata[3]:,.0f} registros<extra></extra>",
             )
-            fig.update_geos(showframe=False, showcoastlines=False, showland=True, landcolor="#E3E9F1",
-                            showcountries=True, countrycolor="white", bgcolor="white")
+            fig.update_geos(showframe=False, showcoastlines=False, showland=True, landcolor="#30293F",
+                            showcountries=True, countrycolor=FUNDO, bgcolor=FUNDO)
             fig.update_layout(coloraxis_colorbar=dict(
                 orientation="h", x=0.5, xanchor="center", y=-0.04, thickness=12, len=0.8,
                 tickformat=",.0f", title="Registros" if opcao == "Registros" else f"{opcao} (US$)",
@@ -257,8 +261,8 @@ with mapa:
 with distribuicao:
     with st.container(border=True, key="histograma"):
         st.subheader("Distribuição dos salários anuais em US$", anchor=False)
-        fig = px.histogram(dados, x="usd", nbins=45, color_discrete_sequence=[AZUL])
-        fig.add_vline(x=dados.usd.median(), line_dash="dash", line_color=VERDE, annotation_text="Mediana")
+        fig = px.histogram(dados, x="usd", nbins=45, color_discrete_sequence=[VIOLETA])
+        fig.add_vline(x=dados.usd.median(), line_dash="dash", line_color=LILAS, annotation_text="Mediana")
         fig.update_xaxes(tickformat=",.0f")
         fig.update_layout(bargap=0.04)
         exibir(fig)

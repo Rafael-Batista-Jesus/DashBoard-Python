@@ -2,6 +2,8 @@
 
 ## Salários na área de dados
 
+O iniciador aplica o tema escuro somente ao painel de salários. Os mapas usam uma escala de roxo profundo a lilás claro, em ordem crescente de valor.
+
 Abra **Iniciar-Salarios.cmd** com dois cliques e acesse [o painel de salários](http://127.0.0.1:8502/). Mantenha o terminal aberto durante o uso e pressione **Ctrl+C** para encerrar.
 
 O [painel](painel_salarios.py) usa a [base tratada da aula 4](https://raw.githubusercontent.com/vqrca/dashboard_salarios_dados/ed31ff6537ad0e1711466576e5e95a908c43d9c8/dados-imersao-final.csv) indicada no [notebook original](aulas.ipynb). Na primeira execução, baixa e verifica o CSV. Depois reutiliza a cópia local em `dados/salarios-aula.csv`, que fica fora do Git.
