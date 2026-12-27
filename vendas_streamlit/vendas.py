@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ARQUIVO = Path(__file__).parent / "dados" / "exemplo.csv"
+ARQUIVO = Path(__file__).resolve().parents[1] / "dados" / "exemplo.csv"
 MESES = "Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez".split()
 
 

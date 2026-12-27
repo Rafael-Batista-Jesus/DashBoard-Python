@@ -1,4 +1,4 @@
-"""Aula 4 • Execute com Iniciar-Vendas.cmd ou streamlit run painel_vendas.py."""
+"""Aula 4 • Execute com Iniciar-Vendas.cmd ou streamlit run vendas_streamlit/painel_vendas.py."""
 
 from pathlib import Path
 
@@ -11,7 +11,7 @@ from vendas import ARQUIVO, MESES, numero, preparar, reais, resumir
 st.set_page_config(page_title="Vendas • 2025", page_icon=":material/monitoring:", layout="wide")
 AZUL, VERDE, ROXO = "#2463DC", "#008C83", "#7955C9"
 
-st.html(Path(__file__).parent / "estilos" / "glass.css")
+st.html(Path(__file__).resolve().parents[1] / "estilos" / "glass.css")
 
 
 def mostrar(figura):
