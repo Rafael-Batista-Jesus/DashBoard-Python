@@ -1,0 +1,181 @@
+mes,canal,categoria,pedidos,receita
+1,Site,Áudio,56,10011
+1,Site,Informática,54,23718
+1,Site,Acessórios,95,7476
+1,Site,Casa,80,12335
+1,Site,Games,50,10608
+1,Aplicativo,Áudio,76,13727
+1,Aplicativo,Informática,30,10999
+1,Aplicativo,Acessórios,65,5314
+1,Aplicativo,Casa,57,9797
+1,Aplicativo,Games,34,7885
+1,Loja física,Áudio,58,8602
+1,Loja física,Informática,25,9248
+1,Loja física,Acessórios,46,3222
+1,Loja física,Casa,30,4225
+1,Loja física,Games,18,4503
+2,Site,Áudio,118,22906
+2,Site,Informática,81,33919
+2,Site,Acessórios,118,7461
+2,Site,Casa,55,7857
+2,Site,Games,35,9312
+2,Aplicativo,Áudio,80,12417
+2,Aplicativo,Informática,46,14905
+2,Aplicativo,Acessórios,81,6541
+2,Aplicativo,Casa,53,8398
+2,Aplicativo,Games,27,7290
+2,Loja física,Áudio,64,10804
+2,Loja física,Informática,45,14289
+2,Loja física,Acessórios,49,4317
+2,Loja física,Casa,41,6881
+2,Loja física,Games,22,5989
+3,Site,Áudio,122,18234
+3,Site,Informática,51,18569
+3,Site,Acessórios,122,9109
+3,Site,Casa,69,9767
+3,Site,Games,37,9629
+3,Aplicativo,Áudio,75,14571
+3,Aplicativo,Informática,30,12661
+3,Aplicativo,Acessórios,101,7069
+3,Aplicativo,Casa,68,9939
+3,Aplicativo,Games,33,7044
+3,Loja física,Áudio,45,8596
+3,Loja física,Informática,28,10849
+3,Loja física,Acessórios,82,6826
+3,Loja física,Casa,49,6560
+3,Loja física,Games,30,8146
+4,Site,Áudio,92,14575
+4,Site,Informática,53,17924
+4,Site,Acessórios,166,11068
+4,Site,Casa,94,15751
+4,Site,Games,44,8942
+4,Aplicativo,Áudio,83,16092
+4,Aplicativo,Informática,68,21811
+4,Aplicativo,Acessórios,91,7644
+4,Aplicativo,Casa,68,11897
+4,Aplicativo,Games,31,8415
+4,Loja física,Áudio,54,8430
+4,Loja física,Informática,61,26140
+4,Loja física,Acessórios,67,5069
+4,Loja física,Casa,46,6384
+4,Loja física,Games,34,8624
+5,Site,Áudio,158,25322
+5,Site,Informática,115,40620
+5,Site,Acessórios,154,12394
+5,Site,Casa,118,16660
+5,Site,Games,43,8893
+5,Aplicativo,Áudio,119,17813
+5,Aplicativo,Informática,82,34557
+5,Aplicativo,Acessórios,89,5752
+5,Aplicativo,Casa,57,8133
+5,Aplicativo,Games,56,11726
+5,Loja física,Áudio,101,15475
+5,Loja física,Informática,68,27663
+5,Loja física,Acessórios,93,7347
+5,Loja física,Casa,60,9487
+5,Loja física,Games,25,6239
+6,Site,Áudio,98,19093
+6,Site,Informática,52,21005
+6,Site,Acessórios,106,7576
+6,Site,Casa,70,10652
+6,Site,Games,54,14312
+6,Aplicativo,Áudio,82,12032
+6,Aplicativo,Informática,56,19475
+6,Aplicativo,Acessórios,88,7126
+6,Aplicativo,Casa,75,13135
+6,Aplicativo,Games,50,12382
+6,Loja física,Áudio,68,13642
+6,Loja física,Informática,30,10140
+6,Loja física,Acessórios,75,6488
+6,Loja física,Casa,67,9325
+6,Loja física,Games,27,5524
+7,Site,Áudio,121,21373
+7,Site,Informática,104,46031
+7,Site,Acessórios,190,12568
+7,Site,Casa,109,18921
+7,Site,Games,62,17003
+7,Aplicativo,Áudio,107,16252
+7,Aplicativo,Informática,55,20445
+7,Aplicativo,Acessórios,96,7555
+7,Aplicativo,Casa,94,13184
+7,Aplicativo,Games,42,10973
+7,Loja física,Áudio,70,13112
+7,Loja física,Informática,57,20564
+7,Loja física,Acessórios,96,7057
+7,Loja física,Casa,67,10782
+7,Loja física,Games,41,10915
+8,Site,Áudio,202,30836
+8,Site,Informática,73,26406
+8,Site,Acessórios,127,10534
+8,Site,Casa,103,14154
+8,Site,Games,72,17477
+8,Aplicativo,Áudio,140,26753
+8,Aplicativo,Informática,72,27337
+8,Aplicativo,Acessórios,128,11026
+8,Aplicativo,Casa,97,15147
+8,Aplicativo,Games,53,13902
+8,Loja física,Áudio,77,14075
+8,Loja física,Informática,56,22974
+8,Loja física,Acessórios,92,6362
+8,Loja física,Casa,85,14851
+8,Loja física,Games,46,12915
+9,Site,Áudio,162,31264
+9,Site,Informática,120,51849
+9,Site,Acessórios,189,13272
+9,Site,Casa,96,12523
+9,Site,Games,44,10031
+9,Aplicativo,Áudio,146,26341
+9,Aplicativo,Informática,68,22927
+9,Aplicativo,Acessórios,145,10471
+9,Aplicativo,Casa,76,11096
+9,Aplicativo,Games,41,10225
+9,Loja física,Áudio,98,18205
+9,Loja física,Informática,42,17497
+9,Loja física,Acessórios,68,4763
+9,Loja física,Casa,86,14886
+9,Loja física,Games,34,8158
+10,Site,Áudio,125,21452
+10,Site,Informática,137,56013
+10,Site,Acessórios,147,11542
+10,Site,Casa,86,15146
+10,Site,Games,51,13963
+10,Aplicativo,Áudio,88,12593
+10,Aplicativo,Informática,70,26468
+10,Aplicativo,Acessórios,148,11666
+10,Aplicativo,Casa,110,16222
+10,Aplicativo,Games,70,19114
+10,Loja física,Áudio,127,20573
+10,Loja física,Informática,63,21393
+10,Loja física,Acessórios,92,6514
+10,Loja física,Casa,92,15200
+10,Loja física,Games,28,7573
+11,Site,Áudio,189,33015
+11,Site,Informática,126,52577
+11,Site,Acessórios,256,21095
+11,Site,Casa,204,27092
+11,Site,Games,82,22633
+11,Aplicativo,Áudio,118,22675
+11,Aplicativo,Informática,82,29681
+11,Aplicativo,Acessórios,145,9742
+11,Aplicativo,Casa,117,19621
+11,Aplicativo,Games,50,10840
+11,Loja física,Áudio,87,14221
+11,Loja física,Informática,59,25138
+11,Loja física,Acessórios,113,9755
+11,Loja física,Casa,88,15456
+11,Loja física,Games,42,11300
+12,Site,Áudio,142,21175
+12,Site,Informática,131,54457
+12,Site,Acessórios,295,22469
+12,Site,Casa,191,24198
+12,Site,Games,107,22417
+12,Aplicativo,Áudio,156,31260
+12,Aplicativo,Informática,73,26023
+12,Aplicativo,Acessórios,157,9962
+12,Aplicativo,Casa,79,12072
+12,Aplicativo,Games,72,15882
+12,Loja física,Áudio,141,20933
+12,Loja física,Informática,80,33531
+12,Loja física,Acessórios,107,7444
+12,Loja física,Casa,105,16561
+12,Loja física,Games,33,9036

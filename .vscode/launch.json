@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Abrir dashboard local",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/app.py",
+            "python": "${env:USERPROFILE}\\.virtualenvs\\Dash_\\Scripts\\python.exe",
+            "console": "integratedTerminal"
+        }
+    ]
+}

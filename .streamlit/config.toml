@@ -1,0 +1,26 @@
+[server]
+address = "127.0.0.1"
+port = 8501
+
+[browser]
+serverAddress = "127.0.0.1"
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#2160D8"
+backgroundColor = "#F4F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#162C48"
+borderColor = "#DFE6F0"
+showSidebarBorder = true
+baseRadius = "0.8rem"
+headingFontSizes = ["2rem", "1.4rem", "1.1rem"]
+headingFontWeights = [720, 680, 650]
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5FB"
