@@ -8,6 +8,7 @@ import pandas as pd
 import plotly.express as px
 import requests
 import streamlit as st
+from babel import Locale
 
 st.set_page_config(page_title="Salários em dados", page_icon=":material/analytics:", layout="wide")
 URL = "https://raw.githubusercontent.com/vqrca/dashboard_salarios_dados/ed31ff6537ad0e1711466576e5e95a908c43d9c8/dados-imersao-final.csv"
@@ -15,6 +16,7 @@ SHA256 = "0d7deffd8739b3f72e26761dce9fc1c67a632daad69848d0f7caf22c94af8d86"
 ARQUIVO = Path(__file__).parent / "dados" / "salarios-aula.csv"
 AZUL, VERDE, LILAS = "#305BD2", "#008779", "#8653BD"
 NIVEIS = ["Júnior", "Pleno", "Sênior", "Executivo"]
+PAISES = Locale.parse("pt_BR").territories
 
 
 @st.cache_data(show_spinner="Carregando os salários da aula…")
@@ -74,7 +76,7 @@ st.html("""
 <style>
 .stMainBlockContainer {padding:3.6rem 3.5% 5rem;max-width:1550px}
 [data-testid="stMetric"], .st-key-serie, .st-key-niveis, .st-key-cargos,
-.st-key-regimes, .st-key-histograma, .st-key-paises {background:white}
+.st-key-regimes, .st-key-histograma, .st-key-paises, .st-key-mapa {background:white}
 [data-testid="stMetricValue"] {font-size:clamp(1.3rem,2vw,2.1rem);font-weight:650}
 [data-testid="stMetricLabel"] {color:#526783}
 .ano-salarios {font-size:12px;font-weight:700;letter-spacing:1.6px;color:#345ac1}
@@ -91,8 +93,7 @@ with st.sidebar:
         ("tamanho_empresa", "Porte da empresa"),
     ]:
         opcoes = NIVEIS if campo == "senioridade" else sorted(base[campo].unique())
-        nomes = {"BR": "Brasil (BR)", "US": "Estados Unidos (US)", "GB": "Reino Unido (GB)",
-                 "CA": "Canadá (CA)", "PT": "Portugal (PT)"} if campo == "residencia" else {}
+        nomes = {x: f"{PAISES.get(x, x)} ({x})" for x in opcoes} if campo == "residencia" else {}
         escolhas = st.multiselect(nome, opcoes, placeholder="Todos", key=campo,
                                   format_func=lambda x, rotulos=nomes: rotulos.get(x, x))
         if escolhas:
@@ -118,7 +119,9 @@ b.metric("Salário médio", dinheiro(dados.usd.mean()), border=True, icon=":mate
 c.metric("Registros", numero(len(dados)), border=True, icon=":material/table_rows:")
 d.metric("Cargos distintos", numero(dados.cargo.nunique()), border=True, icon=":material/work:")
 
-visao, distribuicao, tabela = st.tabs(["Visão geral", "Distribuição e países", "Dados e exportação"])
+visao, mapa, distribuicao, tabela = st.tabs(
+    ["Visão geral", "Mapa salarial", "Distribuição", "Dados e exportação"]
+)
 with visao:
     esquerda, direita = st.columns([1.15, 1])
     with esquerda.container(border=True, key="serie"):
@@ -163,6 +166,46 @@ with visao:
                           hovertemplate="%{label} · %{value:,.0f} registros<extra></extra>")
         exibir(fig, 320)
 
+with mapa:
+    paises = dados.groupby(["residencia", "residencia_iso3"], dropna=False).usd.agg(
+        ["size", "median", "mean"]
+    ).reset_index().sort_values("size", ascending=False)
+    paises["País"] = paises.residencia.map(PAISES)
+    with st.container(border=True, key="mapa"):
+        st.subheader("Salários por país de residência", anchor=False)
+        medidas = {"Mediana": "median", "Média": "mean", "Registros": "size"}
+        opcao = st.segmented_control("Colorir por", list(medidas), default="Mediana",
+                                     required=True, label_visibility="collapsed")
+        locais = paises.dropna(subset=["residencia_iso3"])
+        if not locais.empty:
+            st.caption("Passe o mouse sobre um país para comparar os salários anuais e o tamanho da amostra. "
+                       "Áreas em cinza não têm valores mapeados neste recorte.")
+            fig = px.choropleth(
+                locais, locations="residencia_iso3", locationmode="ISO-3", color=medidas[opcao],
+                projection="natural earth", custom_data=["País", "median", "mean", "size"],
+                color_continuous_scale=["#C5EDE8", "#48BAAF", "#197FA4", "#334CB8", "#252465"],
+                range_color=(0, locais[medidas[opcao]].max()),
+            )
+            fig.update_traces(
+                marker_line_color="white", marker_line_width=0.6,
+                hovertemplate="<b>%{customdata[0]}</b><br>Mediana US$ %{customdata[1]:,.0f}"
+                              "<br>Média US$ %{customdata[2]:,.0f}<br>%{customdata[3]:,.0f} registros<extra></extra>",
+            )
+            fig.update_geos(showframe=False, showcoastlines=False, showland=True, landcolor="#E3E9F1",
+                            showcountries=True, countrycolor="white", bgcolor="white")
+            fig.update_layout(coloraxis_colorbar=dict(
+                orientation="h", x=0.5, xanchor="center", y=-0.04, thickness=12, len=0.8,
+                tickformat=",.0f", title="Registros" if opcao == "Registros" else f"{opcao} (US$)",
+            ))
+            exibir(fig, 490)
+        if len(locais) < len(paises):
+            st.info("Kosovo não tem código ISO de três letras na base. Os registros aparecem na tabela abaixo.")
+    with st.container(border=True, key="paises"):
+        st.subheader("Comparação entre países", anchor=False)
+        resumo = paises[["País", "size", "median", "mean"]].copy()
+        resumo.columns = ["País", "Registros", "Mediana (US$)", "Média (US$)"]
+        st.dataframe(resumo.round(0), hide_index=True, width="stretch")
+
 with distribuicao:
     with st.container(border=True, key="histograma"):
         st.subheader("Distribuição dos salários anuais em US$", anchor=False)
@@ -171,13 +214,6 @@ with distribuicao:
         fig.update_xaxes(tickformat=",.0f")
         fig.update_layout(bargap=0.04)
         exibir(fig)
-    with st.container(border=True, key="paises"):
-        st.subheader("Salários por país de residência", anchor=False)
-        st.caption("Códigos de duas letras. Compare o número de registros antes de interpretar as diferenças.")
-        paises = dados.groupby("residencia").usd.agg(["size", "median", "mean"]).sort_values("size", ascending=False)
-        paises.columns = ["Registros", "Mediana (US$)", "Média (US$)"]
-        paises.index.name = "País"
-        st.dataframe(paises.round(0), width="stretch")
 
 with tabela:
     st.download_button("Baixar CSV filtrado", lambda: dados.to_csv(index=False).encode("utf-8-sig"),
